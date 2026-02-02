@@ -13,10 +13,10 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 interface Config {
-  precio_por_pieza: number;
-  sueldo_semanal: number;
-  seguro_mensual: number;
-  mantenimiento_mensual: number;
+  price_per_piece: number;
+  weekly_salary: number;
+  monthly_insurance: number;
+  monthly_maintenance: number;
 }
 
 interface ConfigDialogProps {
@@ -28,19 +28,19 @@ interface ConfigDialogProps {
 
 const ConfigDialog = ({ open, onOpenChange, config, onUpdate }: ConfigDialogProps) => {
   const [formData, setFormData] = useState({
-    precio_por_pieza: "0",
-    sueldo_semanal: "0",
-    seguro_mensual: "0",
-    mantenimiento_mensual: "0",
+    price_per_piece: "0",
+    weekly_salary: "0",
+    monthly_insurance: "0",
+    monthly_maintenance: "0",
   });
 
   useEffect(() => {
     if (config) {
       setFormData({
-        precio_por_pieza: String(config.precio_por_pieza),
-        sueldo_semanal: String(config.sueldo_semanal),
-        seguro_mensual: String(config.seguro_mensual),
-        mantenimiento_mensual: String(config.mantenimiento_mensual),
+        price_per_piece: String(config.price_per_piece),
+        weekly_salary: String(config.weekly_salary),
+        monthly_insurance: String(config.monthly_insurance),
+        monthly_maintenance: String(config.monthly_maintenance),
       });
     }
   }, [config]);
@@ -48,14 +48,14 @@ const ConfigDialog = ({ open, onOpenChange, config, onUpdate }: ConfigDialogProp
   const handleSave = async () => {
     try {
       const { error } = await supabase
-        .from("config")
+        .from("configuration")
         .update({
-          precio_por_pieza: parseFloat(formData.precio_por_pieza) || 0,
-          sueldo_semanal: parseFloat(formData.sueldo_semanal) || 0,
-          seguro_mensual: parseFloat(formData.seguro_mensual) || 0,
-          mantenimiento_mensual: parseFloat(formData.mantenimiento_mensual) || 0,
+          price_per_piece: parseFloat(formData.price_per_piece) || 0,
+          weekly_salary: parseFloat(formData.weekly_salary) || 0,
+          monthly_insurance: parseFloat(formData.monthly_insurance) || 0,
+          monthly_maintenance: parseFloat(formData.monthly_maintenance) || 0,
         })
-        .eq("id", (await supabase.from("config").select("id").single()).data?.id);
+        .eq("id", (await supabase.from("configuration").select("id").single()).data?.id);
 
       if (error) throw error;
 
@@ -85,9 +85,9 @@ const ConfigDialog = ({ open, onOpenChange, config, onUpdate }: ConfigDialogProp
               type="number"
               min="0"
               step="0.01"
-              value={formData.precio_por_pieza}
+              value={formData.price_per_piece}
               onChange={(e) =>
-                setFormData({ ...formData, precio_por_pieza: e.target.value })
+                setFormData({ ...formData, price_per_piece: e.target.value })
               }
             />
           </div>
@@ -99,9 +99,9 @@ const ConfigDialog = ({ open, onOpenChange, config, onUpdate }: ConfigDialogProp
               type="number"
               min="0"
               step="0.01"
-              value={formData.sueldo_semanal}
+              value={formData.weekly_salary}
               onChange={(e) =>
-                setFormData({ ...formData, sueldo_semanal: e.target.value })
+                setFormData({ ...formData, weekly_salary: e.target.value })
               }
             />
           </div>
@@ -113,9 +113,9 @@ const ConfigDialog = ({ open, onOpenChange, config, onUpdate }: ConfigDialogProp
               type="number"
               min="0"
               step="0.01"
-              value={formData.seguro_mensual}
+              value={formData.monthly_insurance}
               onChange={(e) =>
-                setFormData({ ...formData, seguro_mensual: e.target.value })
+                setFormData({ ...formData, monthly_insurance: e.target.value })
               }
             />
           </div>
@@ -127,9 +127,9 @@ const ConfigDialog = ({ open, onOpenChange, config, onUpdate }: ConfigDialogProp
               type="number"
               min="0"
               step="0.01"
-              value={formData.mantenimiento_mensual}
+              value={formData.monthly_maintenance}
               onChange={(e) =>
-                setFormData({ ...formData, mantenimiento_mensual: e.target.value })
+                setFormData({ ...formData, monthly_maintenance: e.target.value })
               }
             />
           </div>

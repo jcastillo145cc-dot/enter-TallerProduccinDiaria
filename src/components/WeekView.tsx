@@ -8,11 +8,11 @@ import { Save } from "lucide-react";
 
 interface DailyRecord {
   id: string;
-  dia_semana: string;
-  semana: number;
-  cantidad_piezas: number;
-  gasto_gasolina: number;
-  usuario_edito: string | null;
+  day_of_week: string;
+  week_number: number;
+  pieces_count: number;
+  gas_expense: number;
+  edited_by: string | null;
 }
 
 interface WeekViewProps {
@@ -30,10 +30,10 @@ const WeekView = ({ week, records, userName, onUpdate }: WeekViewProps) => {
   useEffect(() => {
     const initialData: Record<string, { piezas: string; gasolina: string }> = {};
     dias.forEach((dia) => {
-      const record = records.find((r) => r.dia_semana === dia && r.semana === week);
+      const record = records.find((r) => r.day_of_week === dia && r.week_number === week);
       initialData[dia] = {
-        piezas: record ? String(record.cantidad_piezas) : "0",
-        gasolina: record ? String(record.gasto_gasolina) : "0",
+        piezas: record ? String(record.pieces_count) : "0",
+        gasolina: record ? String(record.gas_expense) : "0",
       };
     });
     setEditData(initialData);
@@ -47,16 +47,16 @@ const WeekView = ({ week, records, userName, onUpdate }: WeekViewProps) => {
     const gasolina = parseFloat(data.gasolina) || 0;
 
     try {
-      const existingRecord = records.find((r) => r.dia_semana === dia && r.semana === week);
+      const existingRecord = records.find((r) => r.day_of_week === dia && r.week_number === week);
 
       if (existingRecord) {
         // Actualizar
         const { error } = await supabase
           .from("daily_records")
           .update({
-            cantidad_piezas: piezas,
-            gasto_gasolina: gasolina,
-            usuario_edito: userName,
+            pieces_count: piezas,
+            gas_expense: gasolina,
+            edited_by: userName,
           })
           .eq("id", existingRecord.id);
 
@@ -66,11 +66,11 @@ const WeekView = ({ week, records, userName, onUpdate }: WeekViewProps) => {
         const { error } = await supabase
           .from("daily_records")
           .insert({
-            dia_semana: dia,
-            semana: week,
-            cantidad_piezas: piezas,
-            gasto_gasolina: gasolina,
-            usuario_edito: userName,
+            day_of_week: dia,
+            week_number: week,
+            pieces_count: piezas,
+            gas_expense: gasolina,
+            edited_by: userName,
           });
 
         if (error) throw error;
@@ -97,7 +97,7 @@ const WeekView = ({ week, records, userName, onUpdate }: WeekViewProps) => {
   return (
     <div className="space-y-4">
       {dias.map((dia) => {
-        const record = records.find((r) => r.dia_semana === dia && r.semana === week);
+        const record = records.find((r) => r.day_of_week === dia && r.week_number === week);
         const data = editData[dia] || { piezas: "0", gasolina: "0" };
 
         return (
@@ -107,9 +107,9 @@ const WeekView = ({ week, records, userName, onUpdate }: WeekViewProps) => {
           >
             <div className="flex-1 min-w-[120px]">
               <div className="font-semibold text-foreground">{dia}</div>
-              {record?.usuario_edito && (
+              {record?.edited_by && (
                 <div className="text-xs text-muted-foreground mt-1">
-                  Editado por: {record.usuario_edito}
+                  Editado por: {record.edited_by}
                 </div>
               )}
             </div>

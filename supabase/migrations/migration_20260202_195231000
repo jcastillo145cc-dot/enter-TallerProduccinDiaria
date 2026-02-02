@@ -1,0 +1,8 @@
+-- Actualizar valores iniciales de configuración
+UPDATE configuration 
+SET 
+  price_per_piece = 10.00,
+  weekly_salary = 1000.00,
+  monthly_insurance = 500.00,
+  monthly_maintenance = 300.00
+WHERE price_per_piece = 0 AND weekly_salary = 0;

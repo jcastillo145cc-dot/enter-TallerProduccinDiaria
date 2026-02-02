@@ -11,19 +11,19 @@ import ConfigDialog from "@/components/ConfigDialog";
 import HistoryDialog from "@/components/HistoryDialog";
 
 interface Config {
-  precio_por_pieza: number;
-  sueldo_semanal: number;
-  seguro_mensual: number;
-  mantenimiento_mensual: number;
+  price_per_piece: number;
+  weekly_salary: number;
+  monthly_insurance: number;
+  monthly_maintenance: number;
 }
 
 interface DailyRecord {
   id: string;
-  dia_semana: string;
-  semana: number;
-  cantidad_piezas: number;
-  gasto_gasolina: number;
-  usuario_edito: string | null;
+  day_of_week: string;
+  week_number: number;
+  pieces_count: number;
+  gas_expense: number;
+  edited_by: string | null;
 }
 
 const Dashboard = () => {
@@ -41,7 +41,7 @@ const Dashboard = () => {
       
       // Cargar configuración
       const { data: configData, error: configError } = await supabase
-        .from("config")
+        .from("configuration")
         .select("*")
         .single();
       
@@ -52,8 +52,8 @@ const Dashboard = () => {
       const { data: recordsData, error: recordsError } = await supabase
         .from("daily_records")
         .select("*")
-        .order("semana", { ascending: true })
-        .order("dia_semana", { ascending: true });
+        .order("week_number", { ascending: true })
+        .order("day_of_week", { ascending: true });
       
       if (recordsError) throw recordsError;
       setRecords(recordsData || []);
@@ -78,15 +78,15 @@ const Dashboard = () => {
   const calculateMetrics = () => {
     if (!config) return { ingresosBrutos: 0, gastosTotales: 0, utilidadNeta: 0 };
 
-    const totalPiezas = records.reduce((sum, r) => sum + r.cantidad_piezas, 0);
-    const totalGasolina = records.reduce((sum, r) => sum + r.gasto_gasolina, 0);
+    const totalPiezas = records.reduce((sum, r) => sum + r.pieces_count, 0);
+    const totalGasolina = records.reduce((sum, r) => sum + r.gas_expense, 0);
 
-    const ingresosBrutos = totalPiezas * config.precio_por_pieza;
+    const ingresosBrutos = totalPiezas * config.price_per_piece;
     const gastosTotales = 
       totalGasolina + 
-      (config.sueldo_semanal * 4) + 
-      config.seguro_mensual + 
-      config.mantenimiento_mensual;
+      (config.weekly_salary * 4) + 
+      config.monthly_insurance + 
+      config.monthly_maintenance;
     const utilidadNeta = ingresosBrutos - gastosTotales;
 
     return { ingresosBrutos, gastosTotales, utilidadNeta };
@@ -113,10 +113,11 @@ const Dashboard = () => {
       const { error: historyError } = await supabase
         .from("monthly_history")
         .insert({
-          utilidad_final: utilidadNeta,
-          responsable: userName,
-          ingresos_brutos: ingresosBrutos,
-          gastos_totales: gastosTotales,
+          final_profit: utilidadNeta,
+          responsible: userName,
+          gross_income: ingresosBrutos,
+          total_expenses: gastosTotales,
+          archive_date: new Date().toISOString(),
         });
 
       if (historyError) throw historyError;

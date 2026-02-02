@@ -20,11 +20,11 @@ import { toast } from "sonner";
 
 interface HistoryRecord {
   id: string;
-  fecha: string;
-  utilidad_final: number;
-  responsable: string | null;
-  ingresos_brutos: number;
-  gastos_totales: number;
+  archive_date: string;
+  final_profit: number;
+  responsible: string | null;
+  gross_income: number;
+  total_expenses: number;
 }
 
 interface HistoryDialogProps {
@@ -42,7 +42,7 @@ const HistoryDialog = ({ open, onOpenChange }: HistoryDialogProps) => {
       const { data, error } = await supabase
         .from("monthly_history")
         .select("*")
-        .order("fecha", { ascending: false });
+        .order("archive_date", { ascending: false });
 
       if (error) throw error;
       setHistory(data || []);
@@ -101,17 +101,17 @@ const HistoryDialog = ({ open, onOpenChange }: HistoryDialogProps) => {
               <TableBody>
                 {history.map((record) => (
                   <TableRow key={record.id}>
-                    <TableCell>{formatDate(record.fecha)}</TableCell>
+                    <TableCell>{formatDate(record.archive_date)}</TableCell>
                     <TableCell className="text-right text-emerald-600 dark:text-emerald-400 font-medium">
-                      ${record.ingresos_brutos.toLocaleString('es-MX', { minimumFractionDigits: 2 })}
+                      ${record.gross_income.toLocaleString('es-MX', { minimumFractionDigits: 2 })}
                     </TableCell>
                     <TableCell className="text-right text-rose-600 dark:text-rose-400 font-medium">
-                      ${record.gastos_totales.toLocaleString('es-MX', { minimumFractionDigits: 2 })}
+                      ${record.total_expenses.toLocaleString('es-MX', { minimumFractionDigits: 2 })}
                     </TableCell>
                     <TableCell className="text-right font-semibold text-blue-600 dark:text-blue-400">
-                      ${record.utilidad_final.toLocaleString('es-MX', { minimumFractionDigits: 2 })}
+                      ${record.final_profit.toLocaleString('es-MX', { minimumFractionDigits: 2 })}
                     </TableCell>
-                    <TableCell>{record.responsable || 'N/A'}</TableCell>
+                    <TableCell>{record.responsible || 'N/A'}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
