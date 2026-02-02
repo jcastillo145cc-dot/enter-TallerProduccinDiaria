@@ -1,0 +1,81 @@
+-- Crear tabla de configuración global
+create table if not exists config (
+  id uuid primary key default gen_random_uuid(),
+  precio_por_pieza numeric not null default 0,
+  sueldo_semanal numeric not null default 0,
+  seguro_mensual numeric not null default 0,
+  mantenimiento_mensual numeric not null default 0,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+
+-- Habilitar RLS
+alter table config enable row level security;
+
+-- Políticas para config (todos pueden leer y escribir)
+create policy "Permitir acceso total a config"
+  on config for all
+  using (true)
+  with check (true);
+
+-- Insertar configuración inicial
+insert into config (precio_por_pieza, sueldo_semanal, seguro_mensual, mantenimiento_mensual)
+values (10, 1000, 500, 300);
+
+-- Crear tabla de registros diarios
+create table if not exists daily_records (
+  id uuid primary key default gen_random_uuid(),
+  dia_semana text not null check (dia_semana in ('Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo')),
+  semana integer not null check (semana >= 1 and semana <= 4),
+  cantidad_piezas integer not null default 0,
+  gasto_gasolina numeric not null default 0,
+  usuario_edito text,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now(),
+  unique(dia_semana, semana)
+);
+
+-- Habilitar RLS
+alter table daily_records enable row level security;
+
+-- Políticas para daily_records
+create policy "Permitir acceso total a daily_records"
+  on daily_records for all
+  using (true)
+  with check (true);
+
+-- Crear tabla de historial mensual
+create table if not exists monthly_history (
+  id uuid primary key default gen_random_uuid(),
+  fecha timestamptz not null default now(),
+  utilidad_final numeric not null,
+  responsable text,
+  ingresos_brutos numeric not null,
+  gastos_totales numeric not null,
+  created_at timestamptz default now()
+);
+
+-- Habilitar RLS
+alter table monthly_history enable row level security;
+
+-- Políticas para monthly_history
+create policy "Permitir acceso total a monthly_history"
+  on monthly_history for all
+  using (true)
+  with check (true);
+
+-- Función para actualizar updated_at
+create or replace function update_updated_at_column()
+returns trigger as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$ language plpgsql;
+
+-- Triggers para actualizar updated_at
+create trigger update_config_updated_at before update on config
+  for each row execute procedure update_updated_at_column();
+
+create trigger update_daily_records_updated_at before update on daily_records
+  for each row execute procedure update_updated_at_column();

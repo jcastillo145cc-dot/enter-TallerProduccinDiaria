@@ -14,7 +14,174 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      config: {
+        Row: {
+          created_at: string | null
+          id: string
+          mantenimiento_mensual: number
+          precio_por_pieza: number
+          seguro_mensual: number
+          sueldo_semanal: number
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          mantenimiento_mensual?: number
+          precio_por_pieza?: number
+          seguro_mensual?: number
+          sueldo_semanal?: number
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          mantenimiento_mensual?: number
+          precio_por_pieza?: number
+          seguro_mensual?: number
+          sueldo_semanal?: number
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      configuration: {
+        Row: {
+          id: string
+          monthly_insurance: number
+          monthly_maintenance: number
+          price_per_piece: number
+          updated_at: string | null
+          updated_by: string | null
+          weekly_salary: number
+        }
+        Insert: {
+          id?: string
+          monthly_insurance?: number
+          monthly_maintenance?: number
+          price_per_piece?: number
+          updated_at?: string | null
+          updated_by?: string | null
+          weekly_salary?: number
+        }
+        Update: {
+          id?: string
+          monthly_insurance?: number
+          monthly_maintenance?: number
+          price_per_piece?: number
+          updated_at?: string | null
+          updated_by?: string | null
+          weekly_salary?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "configuration_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      daily_records: {
+        Row: {
+          created_at: string | null
+          day_of_week: string
+          edited_by: string | null
+          gas_expense: number
+          id: string
+          pieces_count: number
+          updated_at: string | null
+          week_number: number
+        }
+        Insert: {
+          created_at?: string | null
+          day_of_week: string
+          edited_by?: string | null
+          gas_expense?: number
+          id?: string
+          pieces_count?: number
+          updated_at?: string | null
+          week_number: number
+        }
+        Update: {
+          created_at?: string | null
+          day_of_week?: string
+          edited_by?: string | null
+          gas_expense?: number
+          id?: string
+          pieces_count?: number
+          updated_at?: string | null
+          week_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_records_edited_by_fkey"
+            columns: ["edited_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      monthly_history: {
+        Row: {
+          archive_date: string
+          created_at: string | null
+          final_profit: number
+          gross_income: number
+          id: string
+          responsible: string | null
+          total_expenses: number
+        }
+        Insert: {
+          archive_date?: string
+          created_at?: string | null
+          final_profit: number
+          gross_income: number
+          id?: string
+          responsible?: string | null
+          total_expenses: number
+        }
+        Update: {
+          archive_date?: string
+          created_at?: string | null
+          final_profit?: number
+          gross_income?: number
+          id?: string
+          responsible?: string | null
+          total_expenses?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "monthly_history_responsible_fkey"
+            columns: ["responsible"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string | null
+          email: string
+          full_name: string | null
+          id: string
+        }
+        Insert: {
+          created_at?: string | null
+          email: string
+          full_name?: string | null
+          id: string
+        }
+        Update: {
+          created_at?: string | null
+          email?: string
+          full_name?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
